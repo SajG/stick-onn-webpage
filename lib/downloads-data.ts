@@ -118,7 +118,7 @@ export const productDocuments: ProductDocuments[] = [
     productSlug: "wood-to-laminate-spray-adhesive",
     category: "Spray",
     chemistry: "Synthetic rubber aerosol",
-    tds: [tds("wood-to-laminate-spray-adhesive", 1, "288 KB")],
+    tds: [tds("wood-to-laminate-spray-adhesive", 1, "368 KB")],
     msds: [msds("wood-to-laminate-spray-adhesive", 5, "197 KB")],
   },
 ];
