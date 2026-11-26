@@ -573,6 +573,9 @@ export const products: Product[] = [
       "assembly line adhesive Delhi",
       "automotive hot melt India",
       "Synergy Bonding Solutions hotmelt",
+      "Stick-Onn hotmelt granules",
+      "edge banding hot melt grades",
+      "pocket spring mattress hot melt",
     ],
     features: [
       "Fast-setting thermoplastic bond in seconds",
@@ -619,6 +622,11 @@ export const products: Product[] = [
         question: "Can Stick-Onn Hotmelt be used for carton sealing on packaging lines in Delhi?",
         answer:
           "Stick-Onn Hotmelt Adhesive is widely used for carton sealing, tray erection, and packaging assembly on high-speed lines across Delhi NCR, Mumbai, and Pune. Select the appropriate grade for your line speed and substrate — contact us for grade recommendations and samples.",
+      },
+      {
+        question: "Which Stick-Onn Hotmelt grade should I use for my edge bander?",
+        answer:
+          "For manual edge banding machines use the SM series (Stick-Onn Hotmelt SMWT, SMSWT, SMYT, SMSYT or SMFW, 18,000–25,000 cP, applied at 130–180°C). For automatic and throughfeed edge banders use the SA series (Stick-Onn Hotmelt SAWT, SAYT, SAFW or SASYT, 40,000–80,000 cP, applied at 170–210°C). Pick white, yellow or frosty white to match your edge band colour. Stick-Onn Hotmelt SMT-01 is a low-viscosity nozzle spray grade for pocket spring mattresses. Every grade has its own TDS, MSDS, specification sheet, COA specimen and non-hazardous declaration on our downloads page.",
       },
       {
         question: "What pack sizes are available for bulk hot melt supply to furniture factories?",

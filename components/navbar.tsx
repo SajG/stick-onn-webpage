@@ -131,7 +131,22 @@ export function Navbar() {
                             </li>
                           ))}
                         </ul>
-                        <div className="mt-2 border-t border-slate-100 pt-2">
+                        <div className="mt-2 space-y-2 border-t border-slate-100 pt-2">
+                          <Link
+                            href="/hot-melt-grades"
+                            className="flex items-center justify-between rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/[0.06] px-3 py-2 transition hover:bg-[var(--accent)]/10"
+                            onClick={handleNavigate}
+                          >
+                            <span>
+                              <span className="block font-semibold text-slate-900">Hot Melt Grades</span>
+                              <span className="block text-xs text-slate-500">
+                                10 Stick-Onn Hotmelt grades for edge banding &amp; mattresses
+                              </span>
+                            </span>
+                            <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+                              NEW
+                            </span>
+                          </Link>
                           <Link
                             href="/products"
                             className="block rounded-md bg-[var(--primary)] px-3 py-2 text-center text-sm font-semibold text-white transition hover:bg-[var(--primary-dark)]"
@@ -217,6 +232,16 @@ export function Navbar() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href="/hot-melt-grades"
+                    className="block rounded-md bg-[var(--accent)]/[0.08] px-3 py-2 text-slate-700 transition hover:bg-[var(--accent)]/15"
+                    onClick={handleNavigate}
+                  >
+                    <p className="font-semibold">Hot Melt Grades</p>
+                    <p className="text-xs text-slate-500">10 Stick-Onn Hotmelt grades for edge banding &amp; mattresses</p>
+                  </Link>
+                </li>
               </ul>
             )}
           </div>

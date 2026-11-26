@@ -1,54 +1,65 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  BadgeCheck,
   BookOpen,
   CheckCircle2,
   Download,
   ExternalLink,
   FileText,
+  FlaskConical,
   MessageCircle,
   ShieldAlert,
+  Truck,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { DocumentLibrary } from "@/components/document-library";
+import {
+  HotmeltGradeDocuments,
+  hotmeltGradeDocumentCount,
+} from "@/components/hotmelt-grade-documents";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { products } from "@/lib/data";
-import { brochure, productDocuments } from "@/lib/downloads-data";
+import { brochure, documentKinds, documentsOf, productDocuments } from "@/lib/downloads-data";
 import { createBreadcrumbSchema, createPageMetadata, whatsappUrl } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "Downloads — TDS, MSDS & Product Brochure | Stick-Onn Adhesives",
+  title: "Downloads — TDS, MSDS, COA & Haz Declarations | Stick-Onn Adhesives",
   description:
-    "Download Technical Data Sheets (TDS), Material Safety Data Sheets (MSDS) and the complete product brochure for every Stick-Onn adhesive. Free PDF downloads.",
+    "Download TDS, MSDS (SDS), specification sheets, COA specimens and hazardous / non-hazardous transport declarations for every Stick-Onn adhesive, plus the product brochure. Free PDFs.",
   path: "/downloads",
   keywords: [
     "Stick-Onn TDS",
+    "Stick-Onn SDS",
     "Stick-Onn MSDS",
     "adhesive technical data sheet",
     "adhesive safety data sheet",
+    "PUR adhesive SDS",
     "PUR adhesive MSDS",
+    "adhesive COA",
+    "adhesive non hazardous declaration",
+    "adhesive DG declaration",
+    "hot melt adhesive TDS",
+    "edge banding hot melt MSDS",
     "Synergy Bonding brochure",
   ],
 });
 
-const docTypes = [
-  {
-    icon: FileText,
-    title: "Technical Data Sheet (TDS)",
-    description:
-      "Typical properties, coverage, open and cure times, compatible substrates, directions for use, pack sizes and storage.",
-    tone: "bg-[var(--primary)]",
-  },
-  {
-    icon: ShieldAlert,
-    title: "Material Safety Data Sheet (MSDS)",
-    description:
-      "16-section GHS format: hazard identification, composition, first aid, fire-fighting, handling, PPE, transport and disposal.",
-    tone: "bg-[var(--accent)]",
-  },
-];
+const docTypeStyle = {
+  tds: { icon: FileText, tone: "bg-[var(--primary)]" },
+  sds: { icon: ShieldAlert, tone: "bg-[var(--accent)]" },
+  spec: { icon: FlaskConical, tone: "bg-slate-600" },
+  coa: { icon: BadgeCheck, tone: "bg-emerald-600" },
+  haz: { icon: Truck, tone: "bg-rose-600" },
+} as const;
+
+const docTypes = documentKinds.map((meta) => ({
+  ...meta,
+  title: `${meta.title} (${meta.short})`,
+  ...docTypeStyle[meta.kind],
+}));
 
 export default function DownloadsPage() {
   const entries = productDocuments.flatMap((docs) => {
@@ -57,10 +68,7 @@ export default function DownloadsPage() {
     const { slug, name, heroImage, shortDescription } = product;
     return [{ ...docs, product: { slug, name, heroImage, shortDescription } }];
   });
-  const documentCount = entries.reduce(
-    (count, entry) => count + entry.tds.length + entry.msds.length,
-    0,
-  );
+  const documentCount = entries.reduce((count, entry) => count + documentsOf(entry).length, 0);
 
   return (
     <div className="container-balanced flex flex-col gap-12 pb-8">
@@ -71,7 +79,7 @@ export default function DownloadsPage() {
       <PageHeader
         eyebrow="Resource Centre"
         title="Technical downloads"
-        description="Technical Data Sheets, Material Safety Data Sheets and our complete product brochure — free to download, no sign-up required."
+        description="TDS, MSDS, specification sheets, COA specimens and hazardous / non-hazardous transport declarations for every grade, plus our complete product brochure — free to download, no sign-up required."
       />
 
       {/* Brochure feature */}
@@ -150,15 +158,18 @@ export default function DownloadsPage() {
             Document library
           </p>
           <h2 className="text-2xl font-semibold text-[var(--primary)] sm:text-3xl">
-            TDS &amp; MSDS for every Stick-Onn adhesive
+            TDS, MSDS, COA &amp; Haz declarations for every Stick-Onn adhesive
           </h2>
           <p className="max-w-3xl text-sm text-slate-600">
-            {documentCount} documents across {entries.length} products. Each file downloads
+            {documentCount + hotmeltGradeDocumentCount} documents across {entries.length} products
+            and their hot melt grades. Each file downloads
             as a PDF — share it with your purchase, QA or safety team.
           </p>
         </div>
         <DocumentLibrary entries={entries} />
       </section>
+
+      <HotmeltGradeDocuments />
 
       {/* What's inside + help */}
       <section className="grid gap-5 lg:grid-cols-3">
@@ -178,15 +189,16 @@ export default function DownloadsPage() {
         <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[var(--primary)]/20 bg-gradient-to-br from-white via-[#f5f9ff] to-white p-6">
           <div className="space-y-1.5">
             <h3 className="text-base font-semibold text-[var(--primary)]">
-              Need a COA or another document?
+              Need a signed batch COA or declaration?
             </h3>
             <p className="text-sm text-slate-600">
-              Batch Certificates of Analysis, test reports and private-label documentation are
-              available on request.
+              Every batch ships with a signed COA. For the COA of a batch you received, a signed
+              and stamped Haz / Non-Haz declaration, or private-label documents, send us the batch
+              number on the pack.
             </p>
           </div>
           <a
-            href={whatsappUrl("Hi Stick-Onn team, I need product documentation (TDS / MSDS / COA).")}
+            href={whatsappUrl("Hi Stick-Onn team, I need product documentation (signed COA / Haz declaration). Batch no: ")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex w-fit items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1da851]"

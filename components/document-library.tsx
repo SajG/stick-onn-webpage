@@ -3,11 +3,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { FileText, Search, ShieldAlert, Download } from "lucide-react";
+import {
+  BadgeCheck,
+  Download,
+  FileText,
+  FlaskConical,
+  Search,
+  ShieldAlert,
+  TriangleAlert,
+  Truck,
+} from "lucide-react";
 import type { Product } from "@/lib/types";
 import {
+  documentsOf,
   downloadCategories,
   type DocumentFile,
+  type DocumentKind,
+  type HazardStatus,
   type ProductDocuments,
 } from "@/lib/downloads-data";
 import { cn } from "@/lib/utils";
@@ -22,41 +34,91 @@ type DocumentLibraryProps = {
 
 const filters = ["All", ...downloadCategories] as const;
 
+const kindStyles: Record<
+  DocumentKind,
+  { icon: typeof FileText; button: string; badge: string }
+> = {
+  tds: {
+    icon: FileText,
+    button:
+      "border-[var(--primary)]/20 bg-[var(--primary)]/[0.04] hover:border-[var(--primary)] hover:bg-[var(--primary)] hover:text-white",
+    badge: "bg-[var(--primary)]",
+  },
+  sds: {
+    icon: ShieldAlert,
+    button:
+      "border-[var(--accent)]/30 bg-[var(--accent)]/[0.06] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white",
+    badge: "bg-[var(--accent)]",
+  },
+  spec: {
+    icon: FlaskConical,
+    button: "border-slate-200 bg-white hover:border-slate-700 hover:bg-slate-700 hover:text-white",
+    badge: "bg-slate-600",
+  },
+  coa: {
+    icon: BadgeCheck,
+    button:
+      "border-emerald-200 bg-emerald-50/50 hover:border-emerald-700 hover:bg-emerald-700 hover:text-white",
+    badge: "bg-emerald-600",
+  },
+  haz: {
+    icon: Truck,
+    button: "border-rose-200 bg-rose-50/40 hover:border-rose-700 hover:bg-rose-700 hover:text-white",
+    badge: "bg-rose-600",
+  },
+};
+
+export function HazardBadge({ hazard }: { hazard: HazardStatus }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+        hazard.hazardous ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700",
+      )}
+    >
+      {hazard.hazardous ? (
+        <TriangleAlert className="h-3 w-3" />
+      ) : (
+        <BadgeCheck className="h-3 w-3" />
+      )}
+      {hazard.hazardous ? `Hazardous · ${hazard.label}` : hazard.label}
+    </span>
+  );
+}
+
 function DocButton({
   file,
   kind,
+  title,
   productName,
 }: {
   file: DocumentFile;
-  kind: "TDS" | "MSDS";
+  kind: DocumentKind;
+  title: string;
   productName: string;
 }) {
-  const isTds = kind === "TDS";
-  const Icon = isTds ? FileText : ShieldAlert;
+  const style = kindStyles[kind];
+  const Icon = style.icon;
   return (
     <a
       href={file.href}
       download
-      aria-label={`Download ${kind} for ${productName}${file.label ? ` (${file.label})` : ""}`}
+      aria-label={`Download ${title} for ${productName}${file.label ? ` (${file.label})` : ""}`}
       className={cn(
         "group/btn flex items-center gap-3 rounded-xl border px-3.5 py-2.5 transition",
-        isTds
-          ? "border-[var(--primary)]/20 bg-[var(--primary)]/[0.04] hover:border-[var(--primary)] hover:bg-[var(--primary)] hover:text-white"
-          : "border-[var(--accent)]/30 bg-[var(--accent)]/[0.06] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white",
+        style.button,
       )}
     >
       <span
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white transition group-hover/btn:bg-white/20",
-          isTds ? "bg-[var(--primary)]" : "bg-[var(--accent)]",
+          style.badge,
         )}
       >
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block text-sm font-semibold">
-          {isTds ? "Technical Data Sheet" : "Safety Data Sheet"}
-        </span>
+        <span className="block text-sm font-semibold">{title}</span>
         <span className="block truncate text-[11px] text-slate-500 transition group-hover/btn:text-white/80">
           {file.label ? `${file.label} · ` : ""}
           PDF · {file.pages} {file.pages === 1 ? "page" : "pages"} · {file.size}
@@ -76,7 +138,7 @@ export function DocumentLibrary({ entries }: DocumentLibraryProps) {
     return entries.filter((entry) => {
       if (filter !== "All" && entry.category !== filter) return false;
       if (!q) return true;
-      return [entry.product.name, entry.chemistry, entry.category]
+      return [entry.product.name, entry.code, entry.chemistry, entry.category, entry.hazard.label]
         .join(" ")
         .toLowerCase()
         .includes(q);
@@ -152,6 +214,10 @@ export function DocumentLibrary({ entries }: DocumentLibraryProps) {
                     </span>
                     <span className="text-xs text-slate-400">{entry.chemistry}</span>
                   </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <HazardBadge hazard={entry.hazard} />
+                    <span className="font-mono text-[11px] text-slate-400">{entry.code}</span>
+                  </div>
                   <h3 className="text-lg font-semibold leading-snug text-[var(--primary)]">
                     <Link href={`/products/${entry.productSlug}`} className="hover:underline">
                       {entry.product.name}
@@ -163,11 +229,14 @@ export function DocumentLibrary({ entries }: DocumentLibraryProps) {
                 </div>
               </div>
               <div className="mt-auto grid gap-2.5">
-                {entry.tds.map((file) => (
-                  <DocButton key={file.href} file={file} kind="TDS" productName={entry.product.name} />
-                ))}
-                {entry.msds.map((file) => (
-                  <DocButton key={file.href} file={file} kind="MSDS" productName={entry.product.name} />
+                {documentsOf(entry).map(({ kind, title, file }) => (
+                  <DocButton
+                    key={file.href}
+                    file={file}
+                    kind={kind}
+                    title={title}
+                    productName={entry.product.name}
+                  />
                 ))}
               </div>
             </article>

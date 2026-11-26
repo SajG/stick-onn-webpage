@@ -1,5 +1,6 @@
 import { landingPages } from "@/lib/landing-pages-data";
 import { LongFormLandingTemplate } from "@/components/long-form-landing-template";
+import { HotmeltGradeSelector } from "@/components/hotmelt-grade-selector";
 import { createPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
@@ -18,5 +19,15 @@ export const metadata = page
 
 export default function HotMeltAdhesiveManufacturerPage() {
   if (!page) notFound();
-  return <LongFormLandingTemplate page={page} />;
+  return (
+    <LongFormLandingTemplate
+      page={page}
+      afterRange={
+        <HotmeltGradeSelector
+          title="Stick-Onn Hotmelt grades"
+          intro="Ten EVA hot melt grades for manual edge banders, automatic throughfeed lines and pocket spring mattress assembly. Pick the applicator, then match the granule colour to your edge band for an invisible glue line."
+        />
+      }
+    />
+  );
 }

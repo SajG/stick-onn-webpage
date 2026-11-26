@@ -6,6 +6,8 @@ import {
   type PostSitemapEntry,
 } from "@/lib/sanity/queries";
 import { absoluteUrl } from "@/lib/seo";
+import { allHotmeltGrades } from "@/lib/hotmelt-grades";
+import { HOTMELT_GRADES_PATH, gradePath } from "@/lib/hotmelt-grade-content";
 
 export const revalidate = 3600;
 
@@ -18,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/products"), lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: absoluteUrl("/applications"), lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/blog"), lastModified, changeFrequency: "weekly", priority: 0.7 },
+    { url: absoluteUrl(HOTMELT_GRADES_PATH), lastModified, changeFrequency: "monthly", priority: 0.85 },
     { url: absoluteUrl("/downloads"), lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/contact"), lastModified, changeFrequency: "monthly", priority: 0.7 },
   ];
@@ -58,9 +61,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
+  const hotmeltGradeRoutes: MetadataRoute.Sitemap = allHotmeltGrades.map((grade) => ({
+    url: absoluteUrl(gradePath(grade)),
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.75,
+  }));
+
   return [
     ...staticRoutes,
     ...productRoutes,
+    ...hotmeltGradeRoutes,
     ...applicationRoutes,
     ...landingRoutes,
     ...blogRoutes,

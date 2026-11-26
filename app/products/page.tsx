@@ -4,6 +4,8 @@ import { ProductCard } from "@/components/product-card";
 import { products, upcomingProducts } from "@/lib/data";
 import { createPageMetadata } from "@/lib/seo";
 import { Reveal } from "@/components/reveal";
+import { GranuleVisual } from "@/components/granule-visual";
+import { allHotmeltGrades } from "@/lib/hotmelt-grades";
 
 export const metadata = createPageMetadata({
   title: "Stick-Onn Adhesive Products",
@@ -63,6 +65,36 @@ export default function ProductsPage() {
           />
         ))}
       </div>
+
+      <Link
+        href="/hot-melt-grades"
+        className="group relative grid items-center gap-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#061c3d] via-[var(--primary)] to-[#0d4aa6] p-6 text-white sm:p-8 md:grid-cols-[1.2fr_1fr]"
+      >
+        <span className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--accent)]/25 blur-3xl" />
+        <div className="relative space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[var(--accent)]">
+            Hot melt range · {allHotmeltGrades.length} grades
+          </p>
+          <h2 className="text-2xl font-semibold sm:text-3xl">Stick-Onn Hotmelt grades</h2>
+          <p className="max-w-lg text-sm text-white/80">
+            SM series for manual edge banders, SA series for automatic throughfeed lines and
+            SMT-01 for pocket spring mattresses — with TDS, MSDS and COA for every grade.
+          </p>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold transition group-hover:bg-[#e86e00]">
+            Compare all grades →
+          </span>
+        </div>
+        <div className="relative grid grid-cols-5 gap-2">
+          {allHotmeltGrades.map((grade) => (
+            <div key={grade.slug} className="rounded-xl bg-white/95 p-1.5 text-center">
+              <GranuleVisual grade={grade} density={60} className="h-10 w-full" />
+              <p className="text-[10px] font-semibold text-[var(--primary)]">
+                {grade.name.replace("Stick-Onn Hotmelt ", "")}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Link>
 
       <Reveal
         as="section"

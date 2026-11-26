@@ -36,8 +36,9 @@ const socialIcons = [
 const companyLinks = [
   { href: "/about", label: "About Stick-Onn" },
   { href: "/products", label: "All Products" },
+  { href: "/hot-melt-grades", label: "Hot Melt Grades" },
   { href: "/applications", label: "Applications" },
-  { href: "/downloads", label: "Downloads — TDS, MSDS & Brochure" },
+  { href: "/downloads", label: "Downloads — TDS, MSDS, COA & Brochure" },
   { href: "/contact", label: "Contact & Dealers" },
 ];
 

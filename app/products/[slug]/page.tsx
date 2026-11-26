@@ -14,9 +14,11 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { companyInfo, products } from "@/lib/data";
-import { getProductDocuments } from "@/lib/downloads-data";
+import { documentsOf, getProductDocuments } from "@/lib/downloads-data";
 import { displayFeatures, takeItems } from "@/lib/display-content";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { HazardBadge } from "@/components/document-library";
+import { HotmeltGradeSelector } from "@/components/hotmelt-grade-selector";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { RelatedProducts } from "@/components/related-products";
@@ -66,7 +68,7 @@ export default async function ProductDetailPage({
     .filter(Boolean) as typeof products;
 
   const documents = getProductDocuments(product.slug);
-  const msds = documents?.msds[0];
+  const sds = documents?.sds[0];
 
   const features = displayFeatures(product.features);
   const steps = takeItems(product.howToApply, 4);
@@ -99,6 +101,14 @@ export default async function ProductDetailPage({
                   {product.name}
                 </h1>
                 <p className="text-sm text-slate-600 sm:text-base">{product.shortDescription}</p>
+                {documents && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <HazardBadge hazard={documents.hazard} />
+                    <span className="font-mono text-[11px] text-slate-400">
+                      Code {documents.code}
+                    </span>
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-2 pt-1">
                   {product.applications.slice(0, 4).map((app) => (
                     <span
@@ -118,9 +128,9 @@ export default async function ProductDetailPage({
                     <Download className="h-4 w-4" />
                     TDS
                   </a>
-                  {msds && (
+                  {sds && (
                     <a
-                      href={msds.href}
+                      href={sds.href}
                       download
                       className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#e86e00]"
                     >
@@ -181,6 +191,8 @@ export default async function ProductDetailPage({
             </section>
           </div>
 
+          {product.slug === "hotmelt" && <HotmeltGradeSelector />}
+
           <RelatedProducts products={related} />
 
           <FaqSection faqs={product.faqs} limit={3} />
@@ -217,10 +229,7 @@ export default async function ProductDetailPage({
                 <h2 className="text-sm font-semibold text-[var(--primary)]">Product documents</h2>
               </div>
               <ul className="space-y-1.5">
-                {[
-                  ...documents.tds.map((file) => ({ file, kind: "TDS" })),
-                  ...documents.msds.map((file) => ({ file, kind: "MSDS" })),
-                ].map(({ file, kind }) => (
+                {documentsOf(documents).map(({ file, short: kind }) => (
                   <li key={file.href}>
                     <a
                       href={file.href}
@@ -244,6 +253,15 @@ export default async function ProductDetailPage({
                 All downloads &amp; brochure
                 <ChevronRight className="h-3.5 w-3.5" />
               </Link>
+              {product.slug === "hotmelt" && (
+                <a
+                  href="#hotmelt-grades"
+                  className="mt-1 flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+                >
+                  Grade-wise TDS, MSDS &amp; COA for all 10 Stick-Onn Hotmelt grades
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </a>
+              )}
             </div>
           )}
 

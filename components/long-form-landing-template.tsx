@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
@@ -31,6 +32,8 @@ const showcaseGradientMap: Record<string, string> = {
 
 type LongFormLandingTemplateProps = {
   page: LandingPage;
+  /** Extra content rendered right after the product range showcase */
+  afterRange?: ReactNode;
 };
 
 function ProductShowcase({
@@ -118,7 +121,7 @@ function isWhyChooseSection(title: string) {
   return title.startsWith("Why Choose Stick-Onn");
 }
 
-export function LongFormLandingTemplate({ page }: LongFormLandingTemplateProps) {
+export function LongFormLandingTemplate({ page, afterRange }: LongFormLandingTemplateProps) {
   const recommended = page.productSlugs
     .map((slug) => products.find((p) => p.slug === slug))
     .filter(Boolean) as typeof products;
@@ -210,6 +213,8 @@ export function LongFormLandingTemplate({ page }: LongFormLandingTemplateProps) 
             {insertShowcase && (
               <ProductShowcase title={showcaseTitle} items={page.productShowcase!} />
             )}
+
+            {isRangeSection && afterRange}
 
             {index === 1 && page.midPageCta && (
               <section className="rounded-2xl border border-[var(--primary)]/15 bg-[#f8fbff] px-6 py-6 sm:px-8">
