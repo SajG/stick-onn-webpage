@@ -5,7 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { WhatsAppSticky } from "@/components/whatsapp-sticky";
 import { JsonLd } from "@/components/json-ld";
-import { GoogleAnalytics } from "@/components/google-analytics";
+import { GoogleTagManagerHead, GoogleTagManagerNoScript } from "@/components/google-tag-manager";
 import { companyInfo } from "@/lib/data";
 import {
   createLocalBusinessSchema,
@@ -80,10 +80,14 @@ export default function RootLayout({
 
   return (
     <html lang="en-IN">
+      <head>
+        <GoogleTagManagerHead />
+      </head>
       <body
         suppressHydrationWarning
         className={`${montserrat.variable} ${poppins.variable} antialiased bg-[var(--background)] text-[var(--foreground)]`}
       >
+        <GoogleTagManagerNoScript />
         <div className="flex min-h-screen flex-col bg-white">
           <Navbar />
           <main className="flex-1 pb-24 pt-10">{children}</main>
@@ -91,7 +95,6 @@ export default function RootLayout({
         </div>
         <WhatsAppSticky />
         <JsonLd data={structuredData} />
-        <GoogleAnalytics />
       </body>
     </html>
   );
