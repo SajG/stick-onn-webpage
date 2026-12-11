@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { WhatsAppSticky } from "@/components/whatsapp-sticky";
 import { JsonLd } from "@/components/json-ld";
+import { GoogleAnalytics } from "@/components/google-analytics";
 import { companyInfo } from "@/lib/data";
 import {
   createLocalBusinessSchema,
@@ -90,6 +91,7 @@ export default function RootLayout({
         </div>
         <WhatsAppSticky />
         <JsonLd data={structuredData} />
+        <GoogleAnalytics />
       </body>
     </html>
   );
